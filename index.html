@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResinKit — Pour Right, Cure Calm, Demould Clean</title>
+<meta name="description" content="A free resin art companion: mould volume and resin-to-hardener calculator, pigment and layer planner, cure tracker, project shelf, safety checklist and troubleshooting guides. Works offline, no signup.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a10;--ink2:#5d4633;--amber:#d98a2b;--gold:#b8862f;--terra:#b5502a;--rust:#8a3b1e;--cream:#fffaf0;--line:#e3d0b4;--good:#5d7a3a;--shadow:0 18px 45px rgba(90,50,15,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:99;background:radial-gradient(900px 600px at 50% 20%,#6b3410,#241106 70%);color:#ffe9c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transition:opacity .7s,visibility .7s}
+#intro.gone{opacity:0;visibility:hidden}
+.drop{width:74px;height:74px;border-radius:50% 50% 58% 58%/62% 62% 40% 40%;background:linear-gradient(160deg,#ffd98a,#d98a2b 55%,#8a3b1e);box-shadow:0 0 60px rgba(217,138,43,.65),inset -12px -14px 26px rgba(90,40,5,.45),inset 10px 12px 22px rgba(255,240,200,.75);animation:pour 1.6s ease-in-out infinite alternate}
+@keyframes pour{from{transform:translateY(-8px) scale(.96)}to{transform:translateY(10px) scale(1.04)}}
+#intro h1{font-size:clamp(2.6rem,8vw,4.6rem);letter-spacing:.02em}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(22px);animation:rise .7s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+#intro p{color:#f0cf9a;max-width:420px;padding:0 18px}
+.bar{width:min(320px,72vw);height:6px;border-radius:99px;background:rgba(255,233,196,.22);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd98a,#d98a2b);border-radius:99px;animation:fill 3.4s linear forwards}
+@keyframes fill{to{width:100%}}
+#skipIntro{background:none;border:1px solid rgba(255,233,196,.55);color:#ffe9c4;border-radius:99px;padding:8px 20px;font-weight:600}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(250,243,231,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:14px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:900;font-size:1.35rem}
+.logo i{width:30px;height:30px;border-radius:50% 50% 58% 58%/62% 62% 40% 40%;background:linear-gradient(160deg,#ffd98a,#d98a2b 55%,#8a3b1e);box-shadow:inset -5px -6px 10px rgba(90,40,5,.4)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--ink2);text-decoration:none;font-weight:600;font-size:.9rem;padding:7px 11px;border-radius:99px}
+nav a:hover{background:var(--paper2);color:var(--ink)}
+/* hero */
+.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:34px;align-items:center;padding:52px 0 30px}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--terra)}
+.hero h1{font-size:clamp(2.5rem,5.6vw,4.3rem);margin:12px 0 14px}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.lede{color:var(--ink2);font-size:1.08rem;max-width:34rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.stat{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px 12px;box-shadow:0 6px 18px rgba(90,50,15,.07)}
+.stat b{font-family:Fraunces,serif;font-size:1.35rem;display:block}
+.stat span{font-size:.74rem;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.heroimg{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);min-height:420px}
+.heroimg img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:kenburns 22s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-1.5%,1.5%)}}
+.verdict{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(43,26,16,.86);color:#ffe9c4;border-radius:18px;padding:16px 18px;backdrop-filter:blur(6px)}
+.verdict b{font-family:Fraunces,serif;font-size:1.15rem}
+.verdict p{font-size:.92rem;color:#f0cf9a}
+section{padding:44px 0 8px}
+.sec-head{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
+.sec-head p{color:var(--ink2);max-width:36rem}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 28px rgba(90,50,15,.08)}
+/* calculator */
+.calc{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.moulds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.mould{border:2px solid var(--line);background:#fff;border-radius:16px;padding:13px 10px;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink2);transition:.2s}
+.mould small{display:block;font-weight:500;font-size:.74rem;margin-top:3px}
+.mould.on{border-color:var(--amber);background:#fdf0da;color:var(--ink);transform:translateY(-2px)}
+.mould .shape{width:38px;height:38px;margin:0 auto 8px;background:linear-gradient(150deg,#ffd98a,#c46a24);box-shadow:inset -6px -7px 12px rgba(90,40,5,.35)}
+.sh-round{border-radius:50%}.sh-square{border-radius:9px}.sh-tray{border-radius:8px;width:52px!important;height:32px!important}
+.sh-heart{border-radius:50% 50% 50% 8px;transform:rotate(-45deg) scale(.82)}.sh-bangle{border-radius:50%;background:radial-gradient(circle,transparent 44%,#d98a2b 46%,#a8541c)!important}.sh-table{border-radius:6px;width:56px!important;height:26px!important}
+.ctl{margin:14px 0}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:.92rem;margin-bottom:6px}
+.ctl label output{color:var(--terra)}
+.ctl small{color:var(--ink2);display:block;margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--amber);height:28px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+select,input[type=text],input[type=number]{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.pourbox{background:linear-gradient(165deg,#3a2010,#241106);color:#ffe9c4;border-radius:22px;padding:24px;box-shadow:var(--shadow);position:sticky;top:84px}
+.pourbox h3{font-size:1.4rem;margin-bottom:4px}
+.pourbox .sub{color:#e8c48d;font-size:.92rem;margin-bottom:16px}
+.cup{height:150px;border:3px solid rgba(255,233,196,.5);border-top:none;border-radius:0 0 26px 26px;position:relative;overflow:hidden;margin:8px 26px 18px;background:rgba(255,255,255,.05)}
+.cup .resin{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#f4b95c,#c46a24);transition:height .6s}
+.cup .hard{position:absolute;left:0;right:0;background:linear-gradient(180deg,#ffe3ae,#e0a44a);transition:all .6s}
+.cup span{position:absolute;right:10px;font-size:.72rem;font-weight:800;color:#3a2010}
+.big{font-family:Fraunces,serif;font-size:2.5rem;line-height:1}
+.mixgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.mix{background:rgba(255,233,196,.1);border:1px solid rgba(255,233,196,.22);border-radius:14px;padding:12px}
+.mix b{font-size:1.25rem;display:block}
+.mix span{font-size:.76rem;color:#e8c48d;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.note{background:rgba(255,233,196,.12);border-left:4px solid var(--amber);border-radius:10px;padding:11px 14px;font-size:.92rem;margin-top:12px}
+.btn{display:inline-block;background:linear-gradient(150deg,#e09a35,#b5502a);color:#fff;border:none;border-radius:99px;padding:12px 22px;font-weight:800;box-shadow:0 10px 22px rgba(181,80,42,.3);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:none;color:var(--terra);border:2px solid var(--terra);box-shadow:none}
+.btn.small{padding:8px 16px;font-size:.88rem}
+/* shelf */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.proj{background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 22px rgba(90,50,15,.07);position:relative;overflow:hidden}
+.proj:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,var(--amber),var(--terra))}
+.proj h3{font-size:1.18rem;margin:4px 0 6px}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:4px 10px;background:#f3e2c2;color:var(--rust)}
+.pill.ready{background:#e4ecd2;color:#435c24}.pill.done{background:#e8ddcb;color:var(--ink2)}
+.proj p{color:var(--ink2);font-size:.92rem}
+.proj .meta{display:flex;justify-content:space-between;margin:12px 0;font-size:.9rem}
+.proj .acts{display:flex;gap:8px;flex-wrap:wrap}
+.linkbtn{background:none;border:none;color:var(--terra);font-weight:800;font-size:.88rem;padding:4px 2px}
+.curebar{height:9px;border-radius:99px;background:var(--paper2);overflow:hidden;margin:10px 0 4px}
+.curebar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:99px;transition:width .6s}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.recipe{border-radius:18px;padding:18px;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:end;box-shadow:var(--shadow)}
+.recipe h3{font-size:1.15rem}.recipe p{font-size:.88rem;opacity:.92}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--line)}
+.check:last-child{border:none}
+.check input{width:22px;height:22px;accent-color:var(--terra);margin-top:2px;flex:none}
+.check b{display:block}.check span{color:var(--ink2);font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Fraunces,serif;font-size:1rem}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.guide{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:20px}
+.guide h3{margin-bottom:8px}.guide p{color:var(--ink2);font-size:.94rem}
+.quizopts{display:grid;gap:10px;margin:16px 0}
+.quizopts button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 16px;font-weight:600}
+.quizopts button.right{border-color:var(--good);background:#eef3df}
+.quizopts button.wrong{border-color:var(--terra);background:#fbe9dd}
+.flat{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);position:relative;min-height:300px}
+.flat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+footer{margin-top:60px;background:#241106;color:#e8c48d;padding:38px 0}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#ffe9c4;padding:13px 22px;border-radius:99px;font-weight:700;z-index:80;transition:.35s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.coach{position:fixed;right:18px;bottom:18px;z-index:70;background:var(--cream);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;width:min(330px,92vw)}
+.coach h3{margin-bottom:6px}.coach p{color:var(--ink2);font-size:.92rem;margin-bottom:12px}
+.reveal{opacity:0;transform:translateY(26px);transition:.7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.hero,.calc,.split{grid-template-columns:1fr}.pourbox{position:static}.stats{grid-template-columns:repeat(2,1fr)}nav{display:none}.heroimg{min-height:320px}.moulds{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="ResinKit intro">
+  <div class="drop" aria-hidden="true"></div>
+  <h1 id="introTitle">ResinKit</h1>
+  <p>Pour right, cure calm, demould clean.</p>
+  <div class="bar"><i></i></div>
+  <button id="skipIntro" type="button">Tap to skip</button>
+</div>
+
+<header><div class="wrap hbar">
+  <div class="logo"><i aria-hidden="true"></i>ResinKit</div>
+  <nav>
+    <a href="#pour">Pour calculator</a><a href="#shelf">Project shelf</a><a href="#colour">Colour</a>
+    <a href="#safety">Safety</a><a href="#fix">Troubleshoot</a><a href="#quiz">Quiz</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">Resin art, measured properly</div>
+      <h1>Guess the pour,<br><em>waste the resin.</em></h1>
+      <p class="lede">ResinKit works out exactly how much resin and hardener your mould needs, how much pigment is safe, whether you need layers, and what each finished piece really costs — then tracks the cure so you never demould too early.</p>
+      <div class="stats">
+        <div class="stat"><b id="statProjects">4</b><span>Projects on shelf</span></div>
+        <div class="stat"><b id="statCuring">0</b><span>Still curing</span></div>
+        <div class="stat"><b id="statMl">0 ml</b><span>Resin poured</span></div>
+        <div class="stat"><b id="statSpent">₹0</b><span>Material cost</span></div>
+      </div>
+    </div>
+    <div class="heroimg">
+      <img src="resinkit-hero.webp" alt="Pouring amber epoxy resin into a flower coaster mould" onerror="this.style.display='none'">
+      <div class="verdict"><b id="heroVerdict">Your next pour, worked out below.</b>
+      <p id="heroVerdictSub">Pick a mould, set the size, and ResinKit splits resin and hardener for you.</p></div>
+    </div>
+  </div>
+
+  <section id="pour" class="reveal">
+    <div class="sec-head"><h2>The pour bench</h2>
+    <p>Choose your mould, slide the size, and read the mix. The cup shows the resin-to-hardener split at a glance. Always follow the ratio printed on your own bottles if it differs.</p></div>
+    <div class="calc">
+      <div class="card">
+        <div class="moulds" id="moulds" role="group" aria-label="Mould shape"></div>
+        <div class="ctl"><label><span id="dimALabel">Diameter</span><output id="dimAOut">10 cm</output></label>
+          <input type="range" id="dimA" min="3" max="60" step="0.5" value="10"><small id="dimAHelp">Across the widest part of the mould.</small></div>
+        <div class="ctl" id="dimBRow"><label><span>Width</span><output id="dimBOut">20 cm</output></label>
+          <input type="range" id="dimB" min="3" max="60" step="0.5" value="20"><small>The shorter side of a tray or tabletop.</small></div>
+        <div class="ctl"><label><span>Pour depth</span><output id="depthOut">0.8 cm</output></label>
+          <input type="range" id="depth" min="0.3" max="6" step="0.1" value="0.8"><small>How thick the finished piece will be.</small></div>
+        <div class="row2">
+          <div class="ctl"><label><span>How many pieces</span><output id="countOut">4</output></label>
+            <input type="range" id="count" min="1" max="24" step="1" value="4"></div>
+          <div class="ctl"><label><span>Spare for spills</span><output id="wasteOut">10%</output></label>
+            <input type="range" id="waste" min="0" max="25" step="1" value="10"></div>
+        </div>
+        <div class="row2">
+          <div class="ctl"><label><span>Mix ratio (resin : hardener)</span></label>
+            <select id="ratio"><option value="2">2 : 1 — most craft resins</option><option value="3">3 : 1 — some deep-pour</option><option value="1">1 : 1 — some casting resins</option></select></div>
+          <div class="ctl"><label><span>Resin type</span></label>
+            <select id="resinType"><option value="1">Craft resin — max 1 cm per layer</option><option value="2.5">Tabletop — max 2.5 cm per layer</option><option value="5">Deep pour — max 5 cm per layer</option></select></div>
+        </div>
+        <div class="ctl"><label><span>Pigment</span><output id="pigOut">3%</output></label>
+          <input type="range" id="pigment" min="0" max="10" step="0.5" value="3">
+          <small>Colour paste or ink, as a share of the mix. Above 6% the resin may stay soft — ResinKit will warn you.</small></div>
+        <div class="row2">
+          <div class="ctl"><label><span>Kit price (₹)</span></label><input type="number" id="kitPrice" value="899" min="1"></div>
+          <div class="ctl"><label><span>Kit size (ml, both bottles)</span></label><input type="number" id="kitMl" value="1000" min="10"></div>
+        </div>
+      </div>
+      <aside class="pourbox" aria-live="polite">
+        <h3>Your mix</h3><p class="sub" id="mixSub">4 round coasters, 10 cm across</p>
+        <div class="big" id="totalMl">276 ml</div>
+        <p class="sub">total mix to prepare, spare included</p>
+        <div class="cup" aria-hidden="true"><div class="resin" id="cupResin"></div><div class="hard" id="cupHard"></div>
+          <span id="cupResinLabel">resin</span><span id="cupHardLabel">hardener</span></div>
+        <div class="mixgrid">
+          <div class="mix"><span>Resin (Part A)</span><b id="resinMl">184 ml</b></div>
+          <div class="mix"><span>Hardener (Part B)</span><b id="hardMl">92 ml</b></div>
+          <div class="mix"><span>Pigment</span><b id="pigMl">8 ml</b></div>
+          <div class="mix"><span>Layers needed</span><b id="layers">1 layer</b></div>
+          <div class="mix"><span>Cost of this pour</span><b id="pourCost">₹249</b></div>
+          <div class="mix"><span>Cost per piece</span><b id="pieceCost">₹62</b></div>
+        </div>
+        <div class="note" id="pourNote">One calm layer. Stir slowly for 3 full minutes, scraping the sides and bottom.</div>
+        <p style="margin-top:16px"><button class="btn" id="savePour" type="button">Save to project shelf</button>
+        <button class="btn ghost" id="copyMix" type="button" style="color:#ffd98a;border-color:#ffd98a">Copy mix</button></p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="shelf" class="reveal">
+    <div class="sec-head"><h2>Project shelf</h2>
+    <p>Every pour you save lands here with its cure clock. Gel in about 4–6 hours, demould after 24, fully hard by 72. Times are a guide — your bottle label wins.</p></div>
+    <div class="shelf" id="shelfGrid"></div>
+    <p style="margin-top:16px;color:var(--ink2)" id="shelfLine"></p>
+    <p style="margin-top:10px"><button class="btn ghost small" id="copyShelf" type="button">Copy shelf summary</button>
+    <button class="btn ghost small" id="removeSamples" type="button">Remove sample projects</button></p>
+  </section>
+
+  <section id="colour" class="reveal">
+    <div class="sec-head"><h2>Colour recipes</h2>
+    <p>Starting points, not rules. Add pigment a drop at a time — you can always deepen a colour, you cannot take it back.</p></div>
+    <div class="recipes">
+      <div class="recipe" style="background:linear-gradient(160deg,#e09a35,#8a3b1e)"><h3>Marigold Amber</h3><p>3% amber paste + a pinch of gold flakes. Warm and see-through, flowers glow inside.</p></div>
+      <div class="recipe" style="background:linear-gradient(160deg,#b5502a,#5d2410)"><h3>Terracotta Dusk</h3><p>5% terracotta paste, fully opaque. Hides the mould base, pairs with brass edges.</p></div>
+      <div class="recipe" style="background:linear-gradient(160deg,#7a5a34,#2b1a10)"><h3>Espresso Swirl</h3><p>Clear base + 2% espresso dropped in threads, one slow stir only. Marble, not mud.</p></div>
+      <div class="recipe" style="background:linear-gradient(160deg,#d9b06a,#97702c)"><h3>Ivory Gold Vein</h3><p>4% ivory paste + gold mica veins dragged with a toothpick at the gel stage.</p></div>
+    </div>
+    <div class="split" style="margin-top:20px">
+      <div class="flat"><img src="resinkit-flatlay.webp" alt="Finished resin coasters, tray and keychains with moulds and pigments" onerror="this.style.display='none'"></div>
+      <div class="card">
+        <h3 class="serif" style="font-size:1.4rem;margin-bottom:10px">The 3-minute stir</h3>
+        <p style="color:var(--ink2)">Most sticky, soft or cloudy resin is under-mixed resin. Pour hardener into resin, then stir slowly for a full 3 minutes, scraping the sides, bottom and stick. Rest 2 minutes so bubbles rise, then pour in a thin stream. If the mix looks streaky, it is not ready — keep stirring.</p>
+        <div class="note" style="background:#fdf0da;color:var(--ink)">Warm room, warm resin: 24–28°C pours clearest. Cold resin traps bubbles and cures slowly; a bowl of warm water under the cup for 5 minutes helps.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="reveal">
+    <div class="sec-head"><h2>Before you pour</h2>
+    <p>Uncured resin is a skin sensitiser. Tick these off once and ResinKit remembers — <b id="safetyCount">0 of 7 ready</b>.</p></div>
+    <div class="card" id="safetyList"></div>
+  </section>
+
+  <section id="fix" class="reveal">
+    <div class="sec-head"><h2>When it goes wrong</h2><p>The six classic resin troubles, what caused them, and the honest fix.</p></div>
+    <div class="card" style="overflow-x:auto"><table>
+      <tr><th>What you see</th><th>Usual cause</th><th>Fix</th></tr>
+      <tr><td>Sticky or soft after 24 hours</td><td>Wrong ratio, under-mixing, or too much pigment</td><td>Wait 72 hours first. Still soft: scrape it out, clean with isopropyl alcohol, re-pour. Soft resin does not harden with time.</td></tr>
+      <tr><td>Tiny bubbles everywhere</td><td>Fast stirring, cold resin, porous flowers or wood</td><td>Stir slowly, warm the bottles, seal wood and flowers first, pass a heat gun lightly over the surface.</td></tr>
+      <tr><td>Cloudy or milky finish</td><td>Humidity, water-based colour, cold room</td><td>Pour on a dry day above 24°C, use resin pigments only, keep water-based inks under 2%.</td></tr>
+      <tr><td>Flowers floated or sank</td><td>One deep pour, no anchoring layer</td><td>Pour a thin first layer, place flowers, let it gel 2–4 hours, then top up.</td></tr>
+      <tr><td>Cracked or smoking pour</td><td>Poured too deep for the resin type — overheating</td><td>Move it outside, let it cool untouched. Next time use the layer planner above.</td></tr>
+      <tr><td>Dull, scratched surface</td><td>Worn mould, or demoulded too early</td><td>Sand 400 to 2000 grit, then a thin flood coat or polishing compound.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="quiz" class="reveal">
+    <div class="sec-head"><h2>Pour-ready quiz</h2><p>Six quick questions. Best score is saved on this device: <b id="quizBest">not taken yet</b>.</p></div>
+    <div class="card" style="max-width:720px">
+      <div class="kicker" id="quizStep">Question 1 of 6</div>
+      <h3 class="serif" id="quizQ" style="font-size:1.45rem;margin:10px 0 4px"></h3>
+      <div class="quizopts" id="quizOpts"></div>
+      <p id="quizWhy" style="color:var(--ink2);min-height:1.5em"></p>
+      <p style="margin-top:14px"><button class="btn small" id="quizNext" type="button" disabled>Next question</button>
+      <span id="quizScore" style="margin-left:12px;font-weight:700"></span></p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head"><h2>Studio guides</h2><p>Plain words for the parts beginners usually learn the expensive way.</p></div>
+    <div class="guides">
+      <div class="guide"><h3>Ratio is not a suggestion</h3><p>2:1 means two parts resin to one part hardener, by volume or weight exactly as your label says. Extra hardener does not speed curing — it leaves the piece soft and greasy.</p></div>
+      <div class="guide"><h3>Layers beat depth</h3><p>Craft resin poured deeper than about 1 cm can overheat, yellow or crack. Two calm layers with a 4–6 hour gap bond into one piece and look clearer.</p></div>
+      <div class="guide"><h3>Flowers must be bone dry</h3><p>Fresh flowers rot inside resin and turn brown. Press or silica-dry them fully, then seal delicate petals with a light spray before pouring.</p></div>
+      <div class="guide"><h3>Price like a maker</h3><p>Material cost per piece is only the floor. Add mould wear, packaging, your time and a margin for failed pours before you name a selling price.</p></div>
+      <div class="guide"><h3>Demould gently</h3><p>At 24 hours the piece holds its shape but is still soft. Flex the mould away from the piece, never pry with metal, and let it finish curing flat.</p></div>
+      <div class="guide"><h3>Store it right</h3><p>Keep bottles sealed, upright and out of sunlight. Resin thickens with age and cold; warm the closed bottles in warm water before a pour, never microwave them.</p></div>
+    </div>
+    <p style="margin:26px 0 6px"><button class="btn ghost small" id="eraseAll" type="button">Erase everything on this device</button></p>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div><b class="serif" style="font-size:1.25rem;color:#ffe9c4">ResinKit</b><br>Free, offline-friendly, no signup. Your projects stay in this browser.</div>
+  <div>Always follow your resin label for ratio, depth and safety.</div>
+</div></footer>
+
+<div class="coach" id="coach" hidden>
+  <div class="kicker" id="coachStep">Step 1 of 3</div>
+  <h3 class="serif" id="coachTitle"></h3><p id="coachText"></p>
+  <button class="btn small" id="coachNext" type="button">Next</button>
+  <button class="linkbtn" id="coachSkip" type="button" style="margin-left:8px">Skip tour</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="resinkit_v1";
+var MOULDS=[
+ {id:"round",name:"Round coaster",sub:"diameter",shape:"sh-round",aLabel:"Diameter",aHelp:"Across the widest part of the mould.",two:false,area:function(a){return Math.PI*(a/2)*(a/2)}},
+ {id:"square",name:"Square coaster",sub:"side x side",shape:"sh-square",aLabel:"Side length",aHelp:"One edge of the square.",two:false,area:function(a){return a*a}},
+ {id:"tray",name:"Tray",sub:"length x width",shape:"sh-tray",aLabel:"Length",aHelp:"The longer side of the tray.",two:true,area:function(a,b){return a*b}},
+ {id:"heart",name:"Heart keychain",sub:"about 70% of a circle",shape:"sh-heart",aLabel:"Width across",aHelp:"Widest part of the heart. Area is estimated at 70% of a circle that wide.",two:false,area:function(a){return 0.7*Math.PI*(a/2)*(a/2)}},
+ {id:"bangle",name:"Bangle",sub:"ring, 0.8 cm wall",shape:"sh-bangle",aLabel:"Outer diameter",aHelp:"Outside edge to outside edge. Wall is taken as 0.8 cm thick.",two:false,area:function(a){var r=a/2,ri=Math.max(r-0.8,0);return Math.PI*(r*r-ri*ri)}},
+ {id:"table",name:"Tabletop",sub:"length x width",shape:"sh-table",aLabel:"Length",aHelp:"The longer side of the top.",two:true,area:function(a,b){return a*b}}
+];
+var SAFETY=[
+ ["Nitrile gloves on","Latex is not enough — uncured resin passes through it."],
+ ["Ventilation or respirator","Open windows at minimum; a respirator for big pours."],
+ ["Covered work surface","Silicone mat or plastic sheet. Cured drips peel off silicone."],
+ ["Scale or marked cups ready","Ratio mistakes are the number one cause of soft resin."],
+ ["Heat gun or lighter nearby","For surface bubbles in the first 15 minutes after pouring."],
+ ["Isopropyl alcohol and wipes","For skin and tools before the resin cures. Never use solvents on skin."],
+ ["Dust cover ready","An upturned box keeps dust and pet hair off the curing pour."]
+];
+var QUIZ=[
+ {q:"Your resin is 2:1 and you need 300 ml of mix. How much hardener?",opts:["150 ml","100 ml","200 ml"],right:1,why:"2:1 means 3 parts in total, so hardener is one third of 300 ml — 100 ml, with 200 ml resin."},
+ {q:"How long should you stir resin and hardener?",opts:["30 seconds, fast","About 3 minutes, slowly, scraping sides and bottom","No stirring needed"],right:1,why:"Under-mixing is the top cause of sticky patches. Slow and thorough beats fast and bubbly."},
+ {q:"Your craft resin says max 1 cm per layer. Your piece is 2.4 cm deep. You should…",opts:["Pour it all at once","Pour 3 layers with a few hours between","Add extra hardener"],right:1,why:"Deep pours overheat. Three layers of about 0.8 cm bond into one clear piece."},
+ {q:"How much pigment is safe in most resins?",opts:["Up to about 6% of the mix","Half and half","As much as looks good"],right:0,why:"Beyond roughly 6%, pigment interferes with curing and the piece can stay soft."},
+ {q:"When can you usually demould a coaster?",opts:["After 1 hour","After about 24 hours","After 10 minutes"],right:1,why:"It gels in 4–6 hours but needs about 24 to hold its shape, and 72 to be fully hard."},
+ {q:"Your pour is still sticky after 3 days. The honest fix is…",opts:["Wait a month","Scrape it out, clean, and re-pour at the right ratio","Put it in the sun"],right:1,why:"Off-ratio resin never cures properly. Starting over is cheaper than waiting."}
+];
+function seed(){
+ var now=Date.now(),h=3600000;
+ return {mould:"round",samples:true,safety:[],quizBest:null,projects:[
+  {name:"Marigold coasters (set of 4)",ml:276,cost:248,pouredAt:now-30*h,done:false},
+  {name:"Amber flower tray",ml:420,cost:378,pouredAt:now-6*h,done:false},
+  {name:"Terracotta keychains (set of 12)",ml:96,cost:86,pouredAt:now-96*h,done:false},
+  {name:"River side-table top",ml:1800,cost:1618,pouredAt:now-48*h,done:false}
+ ]};
+}
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!state.projects)state=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+save();
+function fmt(n){return n.toLocaleString("en-IN")}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function copyText(txt,msg){
+ function done(){toast(msg)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}
+}
+/* moulds */
+var mouldsEl=$("moulds");
+MOULDS.forEach(function(m){
+ var b=document.createElement("button");b.type="button";b.className="mould";b.dataset.mould=m.id;
+ b.innerHTML='<div class="shape '+m.shape+'"></div>'+m.name+"<small>"+m.sub+"</small>";
+ b.addEventListener("click",function(){state.mould=m.id;save();renderCalc()});
+ mouldsEl.appendChild(b);
+});
+function currentMould(){for(var i=0;i<MOULDS.length;i++)if(MOULDS[i].id===state.mould)return MOULDS[i];return MOULDS[0]}
+function calc(){
+ var m=currentMould(),a=parseFloat($("dimA").value),b=parseFloat($("dimB").value),
+ depth=parseFloat($("depth").value),count=parseInt($("count").value,10),
+ waste=parseFloat($("waste").value),ratio=parseFloat($("ratio").value),
+ maxLayer=parseFloat($("resinType").value),pig=parseFloat($("pigment").value),
+ kitPrice=Math.max(parseFloat($("kitPrice").value)||0,0),kitMl=Math.max(parseFloat($("kitMl").value)||1,1);
+ var one=m.area(a,b)*depth,total=one*count*(1+waste/100);
+ var resin=total*ratio/(ratio+1),hard=total/(ratio+1),pigMl=total*pig/100;
+ var layers=Math.max(1,Math.ceil(depth/maxLayer-1e-9));
+ var cost=total*kitPrice/kitMl;
+ return {m:m,a:a,b:b,depth:depth,count:count,waste:waste,ratio:ratio,pig:pig,one:one,total:total,resin:resin,hard:hard,pigMl:pigMl,layers:layers,cost:cost,perPiece:cost/count};
+}
+function renderCalc(){
+ var c=calc(),m=c.m;
+ Array.prototype.forEach.call(mouldsEl.children,function(el){el.classList.toggle("on",el.dataset.mould===m.id)});
+ $("dimALabel").textContent=m.aLabel;$("dimAHelp").textContent=m.aHelp;
+ $("dimBRow").style.display=m.two?"":"none";
+ $("dimAOut").textContent=c.a+" cm";$("dimBOut").textContent=c.b+" cm";
+ $("depthOut").textContent=c.depth.toFixed(1)+" cm";$("countOut").textContent=c.count;
+ $("wasteOut").textContent=c.waste+"%";$("pigOut").textContent=c.pig+"%";
+ $("totalMl").textContent=fmt(Math.round(c.total))+" ml";
+ $("resinMl").textContent=fmt(Math.round(c.resin))+" ml";
+ $("hardMl").textContent=fmt(Math.round(c.hard))+" ml";
+ $("pigMl").textContent=(c.pigMl<10?c.pigMl.toFixed(1):fmt(Math.round(c.pigMl)))+" ml";
+ $("layers").textContent=c.layers+(c.layers===1?" layer":" layers");
+ $("pourCost").textContent="₹"+fmt(Math.round(c.cost));
+ $("pieceCost").textContent="₹"+fmt(Math.round(c.perPiece));
+ var size=m.two?(c.a+" x "+c.b+" cm"):(c.a+" cm across");
+ $("mixSub").textContent=c.count+" x "+m.name.toLowerCase()+", "+size+", "+c.depth.toFixed(1)+" cm deep";
+ var resinPct=100*c.ratio/(c.ratio+1);
+ $("cupResin").style.height=resinPct+"%";
+ $("cupHard").style.height=(100-resinPct)+"%";$("cupHard").style.bottom=resinPct+"%";
+ $("cupResinLabel").style.bottom="8px";$("cupHardLabel").style.bottom="calc("+resinPct+"% + 6px)";
+ var note;
+ if(c.pig>6)note="Warning: pigment above 6% can stop the resin curing hard. Drop to 6% or less.";
+ else if(c.layers>1)note="Pour in "+c.layers+" layers of about "+(c.depth/c.layers).toFixed(1)+" cm, waiting 4–6 hours between layers so each gels before the next.";
+ else note="One calm layer. Stir slowly for 3 full minutes, scraping the sides and bottom.";
+ $("pourNote").textContent=note;
+ $("heroVerdict").textContent=fmt(Math.round(c.total))+" ml for "+c.count+" x "+m.name.toLowerCase()+".";
+ $("heroVerdictSub").textContent=fmt(Math.round(c.resin))+" ml resin + "+fmt(Math.round(c.hard))+" ml hardener, "+c.layers+(c.layers===1?" layer":" layers")+", about ₹"+fmt(Math.round(c.perPiece))+" a piece.";
+}
+["dimA","dimB","depth","count","waste","pigment","kitPrice","kitMl"].forEach(function(id){$(id).addEventListener("input",renderCalc)});
+["ratio","resinType"].forEach(function(id){$(id).addEventListener("change",renderCalc)});
+$("copyMix").addEventListener("click",function(){
+ var c=calc();
+ copyText("ResinKit mix — "+c.count+" x "+c.m.name+"\nTotal: "+Math.round(c.total)+" ml ("+c.waste+"% spare included)\nResin: "+Math.round(c.resin)+" ml\nHardener: "+Math.round(c.hard)+" ml\nPigment: "+c.pigMl.toFixed(1)+" ml ("+c.pig+"%)\nLayers: "+c.layers+"\nMaterial cost: ₹"+Math.round(c.cost)+" (₹"+Math.round(c.perPiece)+" per piece)","Mix copied — happy pouring.");
+});
+$("savePour").addEventListener("click",function(){
+ var c=calc();
+ state.projects.unshift({name:c.m.name+" x "+c.count,ml:Math.round(c.total),cost:Math.round(c.cost),pouredAt:Date.now(),done:false});
+ save();renderShelf();toast("Saved to your shelf — cure clock started.");
+ document.getElementById("shelf").scrollIntoView({behavior:"smooth"});
+});
+/* shelf */
+function statusOf(p){
+ if(p.done)return{label:"Finished",cls:"done",pct:100,line:"Done and dusted. Nice work."};
+ var hrs=(Date.now()-p.pouredAt)/3600000,pct=Math.min(100,Math.round(hrs/72*100));
+ if(hrs<6)return{label:"Setting",cls:"",pct:pct,line:"Poured "+Math.max(0,Math.round(hrs))+"h ago — gelling. Do not touch."};
+ if(hrs<24)return{label:"Curing",cls:"",pct:pct,line:"Poured "+Math.round(hrs)+"h ago — demould in about "+Math.ceil(24-hrs)+"h."};
+ if(hrs<72)return{label:"Demould ready",cls:"ready",pct:pct,line:"Poured "+Math.round(hrs)+"h ago — demould gently, full cure in about "+Math.ceil(72-hrs)+"h."};
+ return{label:"Fully cured",cls:"ready",pct:100,line:"Poured "+Math.round(hrs/24)+" days ago — fully hard, ready to finish or gift."};
+}
+function renderShelf(){
+ var grid=$("shelfGrid");grid.innerHTML="";
+ var totalMl=0,totalCost=0,curing=0;
+ state.projects.forEach(function(p,i){
+  totalMl+=p.ml;totalCost+=p.cost;
+  var st=statusOf(p);if(!p.done&&(Date.now()-p.pouredAt)<72*3600000)curing++;
+  var card=document.createElement("article");card.className="proj";
+  card.innerHTML='<span class="pill '+st.cls+'">'+st.label+'</span><h3></h3><p>'+st.line+'</p>'+
+   '<div class="curebar"><i style="width:'+st.pct+'%"></i></div>'+
+   '<div class="meta"><span><b>'+fmt(p.ml)+' ml</b> poured</span><span><b>₹'+fmt(p.cost)+'</b> material</span></div>'+
+   '<div class="acts">'+(p.done?"":'<button class="linkbtn" data-done="'+i+'" type="button">Mark finished</button>')+
+   '<button class="linkbtn" data-del="'+i+'" type="button">Remove</button></div>';
+  card.querySelector("h3").textContent=p.name;
+  grid.appendChild(card);
+ });
+ if(!state.projects.length)grid.innerHTML='<div class="card">Your shelf is empty. Work out a pour above and save it here.</div>';
+ $("statProjects").textContent=state.projects.length;
+ $("statCuring").textContent=curing;
+ $("statMl").textContent=fmt(totalMl)+" ml";
+ $("statSpent").textContent="₹"+fmt(totalCost);
+ $("shelfLine").textContent=state.projects.length?("On the shelf: "+state.projects.length+" projects, "+fmt(totalMl)+" ml poured, ₹"+fmt(totalCost)+" of material, "+curing+" still curing."):"";
+ $("removeSamples").style.display=state.samples?"":"none";
+ Array.prototype.forEach.call(grid.querySelectorAll("[data-done]"),function(b){
+  b.addEventListener("click",function(){state.projects[+b.dataset.done].done=true;save();renderShelf();toast("Marked finished.")});
+ });
+ Array.prototype.forEach.call(grid.querySelectorAll("[data-del]"),function(b){
+  b.addEventListener("click",function(){state.projects.splice(+b.dataset.del,1);save();renderShelf();toast("Project removed.")});
+ });
+}
+$("removeSamples").addEventListener("click",function(){
+ state.projects=[];state.samples=false;save();renderShelf();toast("Samples removed — the shelf is yours.");
+});
+$("copyShelf").addEventListener("click",function(){
+ var lines=state.projects.map(function(p){return "- "+p.name+": "+p.ml+" ml, ₹"+p.cost+", "+statusOf(p).label});
+ copyText("ResinKit shelf\n"+(lines.join("\n")||"Empty shelf"),"Shelf summary copied.");
+});
+/* safety */
+function renderSafety(){
+ var list=$("safetyList");list.innerHTML="";
+ SAFETY.forEach(function(item,i){
+  var row=document.createElement("label");row.className="check";
+  var cb=document.createElement("input");cb.type="checkbox";cb.checked=state.safety.indexOf(i)>-1;
+  cb.addEventListener("change",function(){
+   var at=state.safety.indexOf(i);
+   if(cb.checked&&at<0)state.safety.push(i);if(!cb.checked&&at>-1)state.safety.splice(at,1);
+   save();renderSafetyCount();
+  });
+  var txt=document.createElement("span");txt.innerHTML="<b></b><span></span>";
+  txt.querySelector("b").textContent=item[0];txt.querySelector("span").textContent=item[1];
+  row.appendChild(cb);row.appendChild(txt);list.appendChild(row);
+ });
+ renderSafetyCount();
+}
+function renderSafetyCount(){$("safetyCount").textContent=state.safety.length+" of "+SAFETY.length+" ready"+(state.safety.length===SAFETY.length?" — pour away":"")}
+/* quiz */
+var qi=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+ qAnswered=false;
+ var item=QUIZ[qi];
+ $("quizStep").textContent="Question "+(qi+1)+" of "+QUIZ.length;
+ $("quizQ").textContent=item.q;$("quizWhy").textContent="";
+ $("quizScore").textContent="Score so far: "+qScore;
+ $("quizNext").disabled=true;
+ $("quizNext").textContent=qi===QUIZ.length-1?"See my result":"Next question";
+ var box=$("quizOpts");box.innerHTML="";
+ item.opts.forEach(function(opt,i){
+  var b=document.createElement("button");b.type="button";b.textContent=opt;
+  b.addEventListener("click",function(){
+   if(qAnswered)return;qAnswered=true;
+   var right=i===item.right;if(right)qScore++;
+   b.classList.add(right?"right":"wrong");
+   if(!right)box.children[item.right].classList.add("right");
+   $("quizWhy").textContent=(right?"Correct. ":"Not quite. ")+item.why;
+   $("quizScore").textContent="Score so far: "+qScore;
+   $("quizNext").disabled=false;
+  });
+  box.appendChild(b);
+ });
+}
+$("quizNext").addEventListener("click",function(){
+ if(qi<QUIZ.length-1){qi++;renderQuiz();return}
+ if(state.quizBest===null||qScore>state.quizBest){state.quizBest=qScore;save()}
+ $("quizBest").textContent=state.quizBest+" of "+QUIZ.length;
+ $("quizStep").textContent="Result";
+ $("quizQ").textContent=qScore===QUIZ.length?"Flawless — pour with confidence.":qScore>=4?"Pour-ready. The bench is yours.":"Good start — the guides above fill the gaps.";
+ $("quizOpts").innerHTML="";$("quizWhy").textContent="You scored "+qScore+" of "+QUIZ.length+". Best so far: "+state.quizBest+".";
+ $("quizNext").textContent="Play again";$("quizNext").disabled=false;
+ qi=-1;qScore=0;
+});
+if(state.quizBest!==null)$("quizBest").textContent=state.quizBest+" of "+QUIZ.length;
+/* erase */
+var eraseArmed=false;
+$("eraseAll").addEventListener("click",function(){
+ if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){eraseArmed=false;$("eraseAll").textContent="Erase everything on this device"},3500);return}
+ try{localStorage.removeItem(KEY)}catch(e){}
+ state=seed();state.projects=[];state.samples=false;save();
+ renderCalc();renderShelf();renderSafety();qi=0;qScore=0;renderQuiz();
+ $("quizBest").textContent="not taken yet";eraseArmed=false;this.textContent="Erase everything on this device";
+ toast("Everything erased. Fresh bench.");
+});
+/* coach */
+var COACH=[
+ ["Start at the pour bench","Pick your mould shape and slide the size — ResinKit splits resin and hardener for you."],
+ ["Save the pour","Tap Save to project shelf and the cure clock starts, so you demould at the right hour."],
+ ["Tick the safety list","Gloves, ventilation, covered table. Seven small ticks, remembered for next time."]
+];
+var coachI=0;
+function showCoach(){
+ if(coachI>=COACH.length){$("coach").hidden=true;try{localStorage.setItem(KEY+"_seen","1")}catch(e){}return}
+ $("coach").hidden=false;
+ $("coachStep").textContent="Step "+(coachI+1)+" of 3";
+ $("coachTitle").textContent=COACH[coachI][0];
+ $("coachText").textContent=COACH[coachI][1];
+ $("coachNext").textContent=coachI===2?"Start pouring":"Next";
+}
+$("coachNext").addEventListener("click",function(){coachI++;showCoach()});
+$("coachSkip").addEventListener("click",function(){coachI=99;showCoach()});
+/* intro */
+var title=$("introTitle"),word=title.textContent;title.textContent="";
+word.split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(i*0.07)+"s";title.appendChild(s)});
+var seen=false;try{seen=!!localStorage.getItem(KEY+"_seen")}catch(e){}
+var introDone=false;
+function endIntro(){
+ if(introDone)return;introDone=true;
+ $("intro").classList.add("gone");
+ if(!seen)setTimeout(showCoach,500);
+}
+$("skipIntro").addEventListener("click",endIntro);
+$("intro").addEventListener("click",endIntro);
+setTimeout(endIntro,seen?900:3600);
+/* reveal */
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:0.08});
+ Array.prototype.forEach.call(document.querySelectorAll(".reveal"),function(el){io.observe(el)});
+}else{Array.prototype.forEach.call(document.querySelectorAll(".reveal"),function(el){el.classList.add("in")})}
+renderCalc();renderShelf();renderSafety();renderQuiz();
+</script>
+</body>
+</html>
